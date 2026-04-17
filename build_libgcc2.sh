@@ -1,5 +1,7 @@
 #!/bin/bash
 
+BINUPATH=/usr/local/os2
+
 for name in  _muldi3 _divdi3 _moddi3 _udivdi3 _umoddi3 _negdi2 \
      _lshrdi3 _ashldi3 _ashrdi3 _ffsdi2 \
     _udiv_w_sdiv _udivmoddi4 _cmpdi2 _ucmpdi2 _floatdidf _floatdisf \
@@ -12,10 +14,10 @@ for name in  _muldi3 _divdi3 _moddi3 _udivdi3 _umoddi3 _negdi2 \
 do \
   echo ${name}; \
   rm -f ${name}.o; \
-  ./xgcc -nostdinc -B/os2/bin/ -I/os2/h -DIN_LIBGCC2 -O -I. -I. -I./config -c -DL${name} ./libgcc2.c; \
+  ./xgcc -nostdinc -B"$BINUPATH"/bin/ -I"$BINUPATH"/h/ -DIN_LIBGCC2 -O -I. -I.. -I../config -c -DL${name} ../libgcc2.c; \
   if [ $? -eq 0 ] ; then true; else exit 1; fi; \
   mv libgcc2.o ${name}.o; \
-  /os2/i386-pc-linux-gnuaout/bin/ar rc tmplibgcc2.a ${name}.o; \
+  "$BINUPATH"/bin/ar rc tmplibgcc2.a ${name}.o; \
   rm -f ${name}.o; \
 done
 mv tmplibgcc2.a libgcc2.a
