@@ -103,7 +103,7 @@ struct processor_costs *ix86_cost = &pentium_cost;
 #define AT_BP(mode) (gen_rtx (MEM, (mode), frame_pointer_rtx))
 
 extern FILE *asm_out_file;
-extern char *strcat ();
+//extern char *strcat ();
 
 static void ix86_epilogue PROTO((int));
 static void ix86_prologue PROTO((int));

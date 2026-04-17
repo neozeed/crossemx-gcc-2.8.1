@@ -413,7 +413,14 @@ __extension__								\
    and that the data added so far to the current object
    shares that much alignment.  */
 
-# define obstack_ptr_grow(OBSTACK,datum)				\
+#define obstack_ptr_grow(OBSTACK, datum)                 \
+  do {                                                   \
+    void **__o = (void **) (OBSTACK)->next_free;         \
+    *__o = (void *) (datum);                             \
+    (OBSTACK)->next_free = (char *)(__o + 1);            \
+  } while (0)
+
+# define ORIG_obstack_ptr_grow(OBSTACK,datum)				\
 __extension__								\
 ({ struct obstack *__o = (OBSTACK);					\
    if (__o->next_free + sizeof (void *) > __o->chunk_limit)		\
