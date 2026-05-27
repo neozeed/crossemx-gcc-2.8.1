@@ -1,0 +1,112 @@
+
+OBJ = c-parse.o c-lang.o c-lex.o c-pragma.o c-decl.o c-typeck.o c-convert.o c-aux-info.o \
+      c-common.o c-iterate.o  toplev.o version.o tree.o print-tree.o stor-layout.o fold-const.o \
+      function.o stmt.o except.o expr.o calls.o expmed.o explow.o optabs.o varasm.o rtl.o \
+      print-rtl.o rtlanal.o emit-rtl.o real.o dbxout.o sdbout.o dwarfout.o dwarf2out.o xcoffout.o \
+      bitmap.o integrate.o jump.o cse.o loop.o unroll.o flow.o stupid.o combine.o regclass.o \
+      local-alloc.o global.o reload.o reload1.o caller-save.o insn-peep.o reorg.o sched.o final.o \
+      recog.o reg-stack.o insn-opinit.o insn-recog.o insn-extract.o insn-output.o insn-emit.o \
+      profile.o insn-attrtab.o getpwd.o convert.o  bc-emit.o bc-optab.o obstack.o
+
+CC1HEAD = insn-attr.h insn-codes.h insn-config.h insn-flags.h bc-opcode.h  bc-arity.h
+CC1PRE = insn-attrtab.c insn-extract.c  insn-output.c  insn-recog.c \
+	insn-emit.c insn-opinit.c  insn-peep.c
+
+TARGOBJ = i386.o
+
+XOBJ = gcc.o prefix.o version.o choose-temp.o pexecute.o obstack.o
+
+CPOBJ = cccp.o cexp.o prefix.o version.o obstack.o
+
+CC=gcc
+CFLAGS=-DCROSS_COMPILE -DOS2_CROSS -DIN_GCC -DHAVE_CONFIG_H \
+-std=gnu89 \
+         -Wno-error \
+         -Wno-implicit-function-declaration \
+         -Wno-return-type \
+         -Wno-deprecated-non-prototype \
+         -Wno-implicit-int \
+         -Wno-int-conversion \
+   -I. -I./config
+
+%.obj: %.c
+	$(CC) $(CFLAGS) -c $*.c
+#	o2obj $*.o
+#	rm -f $*.o
+
+
+all: cpp.exe cc1.exe xgcc.exe
+
+cc1.exe: $(CC1HEAD) $(CC1PRE) $(OBJ) $(TARGOBJ)
+	gcc $(OBJ) $(TARGOBJ) -o cc1.exe
+
+xgcc.exe: multilib.h $(XOBJ)
+	gcc $(XOBJ) -o xgcc.exe
+
+cpp.exe: $(CPOBJ)
+	gcc $(CPOBJ) -o cpp.exe
+
+ns32k.obj:
+	$(CC) $(CFLAGS) -c ./config/ns32k/ns32k.c
+	o2obj ns32k.o
+	rm -f ns32k.o
+
+i386.o:
+	$(CC) $(CFLAGS) -c ./config/i386/i386.c
+#	o2obj i386.o
+#	rm -f i386.o
+
+gcc.obj:
+	$(CC) $(CFLAGS) -D__MSDOS__ -c gcc.c
+#	o2obj gcc.o
+#	rm -f gcc.o
+
+insn-attr.h:
+	cp prebuilt/insn-attr.h .
+
+insn-codes.h:
+	cp prebuilt/insn-codes.h .
+
+insn-config.h:
+	cp prebuilt/insn-config.h .
+
+insn-flags.h:
+	cp prebuilt/insn-flags.h .
+
+bc-opcode.h:
+	cp prebuilt/bc-opcode.h .
+
+bc-arity.h:
+	cp prebuilt/bc-arity.h .
+
+insn-attrtab.c:
+	cp prebuilt/insn-attrtab.c .
+
+insn-extract.c:
+	cp prebuilt/insn-extract.c . 
+
+insn-output.c:
+	cp prebuilt/insn-output.c .
+
+insn-recog.c:
+	cp prebuilt/insn-recog.c .
+
+insn-emit.c:
+	cp prebuilt/insn-emit.c .
+
+insn-opinit.c:
+	cp prebuilt/insn-opinit.c . 
+
+insn-peep.c:
+	cp prebuilt/insn-peep.c .
+
+multilib.h:
+	cp prebuilt/multilib.h .
+
+clean:
+	rm -f $(OBJ)
+	rm -f $(XOBJ)
+	rm -f $(CPOBJ)
+	rm -f $(TARGOBJ)
+	rm -f xgcc.exe cc1.exe cpp.exe
+

@@ -69,6 +69,11 @@ Boston, MA 02111-1307, USA.  */
 # include <sys/times.h>
 #endif
 
+#ifdef __linux__
+# include <sys/times.h>
+#define HZ 60
+#endif
+
 #include "input.h"
 #include "tree.h"
 #include "rtl.h"
